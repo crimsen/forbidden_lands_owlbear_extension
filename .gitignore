@@ -27,3 +27,11 @@ yarn-error.log*
 
 AGENTS.md
 .codegraph/
+
+# AI-Agenten und lokale Werkzeuge (nicht ins Repo)
+CLAUDE.md
+.opencode/
+.cursor/
+.aider*
+.continue/
+.github/copilot-instructions.md
