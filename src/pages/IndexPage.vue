@@ -72,6 +72,23 @@
           @click="pair"
         />
       </div>
+      <div class="row items-center q-mt-xs">
+        <q-input
+          v-model="urlInput"
+          class="col"
+          dense
+          outlined
+          placeholder="Bridge-Adresse (ws://localhost:47823)"
+          @keyup.enter="saveUrl"
+        />
+        <q-btn
+          class="q-ml-sm"
+          dense
+          color="primary"
+          label="Adresse"
+          @click="saveUrl"
+        />
+      </div>
     </q-banner>
 
     <q-tabs
@@ -135,6 +152,7 @@ import { useBridgeStore } from "@/stores/bridge";
 import { useCharacterStore } from "@/stores/character";
 import { useUiStore } from "@/stores/ui";
 import { EVENT_ROLL_BUTTON, FREE_ROLL } from "@/model/roll";
+import { bridgeUrl } from "@/services/bridge";
 
 const bridge = useBridgeStore();
 const character = useCharacterStore();
@@ -142,6 +160,7 @@ const ui = useUiStore();
 
 const tab = ref("values");
 const pairingInput = ref(bridge.pairingCode);
+const urlInput = ref(bridgeUrl());
 
 const rollTargets = [
   { label: "Alle", value: "everyone" },
@@ -151,4 +170,5 @@ const rollTargets = [
 ];
 
 const pair = () => bridge.setPairingCode(pairingInput.value);
+const saveUrl = () => bridge.setBridgeAddress(urlInput.value);
 </script>

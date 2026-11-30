@@ -119,6 +119,8 @@ export interface CharacterState {
   mounts: MountState[];
   willpower: number;
   reputation: number;
+  /** Zusätzlicher Rüstungswert ohne Abnutzung und ohne Körperteil-Bezug. */
+  naturalArmor: number;
   spellbook: string[];
   notes: string;
   money: Money;
@@ -300,7 +302,13 @@ export interface CharacterView {
     spellDisciplines: string[];
     learnableTalents: string[];
     /** Waffen des Charakters für die Waffenauswahl im Wurf-Dialog. */
-    weaponOptions: { id: string; name: string; label: string; dice: number }[];
+    weaponOptions: {
+      id: string;
+      name: string;
+      label: string;
+      dice: number;
+      damage: number;
+    }[];
     /** Talente des Charakters, die Artefaktwürfel gewähren. */
     talentOptions: { name: string; label: string; die: number }[];
     /** Bonus der Traglast durch das Talent Packesel. */

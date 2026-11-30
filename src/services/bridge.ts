@@ -18,8 +18,20 @@ export interface BridgeConnection {
 
 // Der Kopplungscode kommt aus der Oberfläche (nicht aus dem Quellcode), damit
 // eine fremd gehostete Extension den lokalen Server nicht übernehmen kann.
-const BRIDGE_URL = "ws://localhost:47823";
+const DEFAULT_BRIDGE_URL = "ws://localhost:47823";
+const BRIDGE_URL_KEY = "forbidden-lands-bridge-url";
 const RETRY_MS = 3000;
+
+/**
+ * Adresse der App-Bridge. Standard ist Loopback; für Chrome (Local Network
+ * Access) kann hier der `wss://`-Relay eingetragen werden (siehe App-Server).
+ */
+export const bridgeUrl = (): string =>
+  localStorage.getItem(BRIDGE_URL_KEY) || DEFAULT_BRIDGE_URL;
+
+export const setBridgeUrl = (url: string): void => {
+  localStorage.setItem(BRIDGE_URL_KEY, url.trim());
+};
 
 /** Verbindet mit dem Kopplungscode, meldet Status und verbindet neu. */
 export const connectBridge = (
@@ -32,7 +44,7 @@ export const connectBridge = (
 
   const open = () => {
     if (closed) return;
-    const ws = new WebSocket(BRIDGE_URL);
+    const ws = new WebSocket(bridgeUrl());
     socket = ws;
     ws.onopen = () => ws.send(JSON.stringify({ v: 1, type: "hello", token }));
     ws.onmessage = event => {
