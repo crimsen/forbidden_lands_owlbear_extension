@@ -2,9 +2,9 @@
 # Mehrstufig: bauen mit Node, ausliefern mit nginx.
 FROM node:22-alpine AS build
 WORKDIR /app
-COPY package.json yarn.lock ./
-RUN yarn install --frozen-lockfile --network-timeout 600000
+# Erst alles kopieren: der postinstall (`quasar prepare`) braucht quasar.config.ts.
 COPY . .
+RUN yarn install --frozen-lockfile --network-timeout 600000
 RUN yarn build
 
 FROM nginx:alpine
