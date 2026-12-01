@@ -14,6 +14,7 @@ import {
 } from "@/services/dicePlus";
 import {
   connectBridge,
+  setBridgeUrl as persistBridgeUrl,
   type BridgeConnection,
   type BridgeMessage
 } from "@/services/bridge";
@@ -146,6 +147,12 @@ export const useBridgeStore = defineStore("bridge", () => {
     connect();
   };
 
+  /** Ändert die Bridge-Adresse (Loopback oder WSS-Relay) und verbindet neu. */
+  const setBridgeAddress = (url: string) => {
+    persistBridgeUrl(url);
+    connect();
+  };
+
   /** Startet einen Wurf: die App baut die Notation und wertet aus. */
   const requestRoll = (
     requestId: string,
@@ -212,6 +219,7 @@ export const useBridgeStore = defineStore("bridge", () => {
     init,
     send,
     setPairingCode,
+    setBridgeAddress,
     refreshDicePlus,
     requestRoll,
     pushRoll,

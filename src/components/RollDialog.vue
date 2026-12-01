@@ -249,6 +249,16 @@
       <q-card-section v-else-if="evaluation" class="q-pt-none">
         <template v-if="evaluation.kind === 'check'">
           <div class="text-subtitle2">Erfolge: {{ evaluation.successes }}</div>
+          <template v-if="selectedWeapon">
+            <div class="text-body2">
+              Basisschaden: {{ selectedWeapon.damage }}
+            </div>
+            <div class="text-body2">
+              Schaden: {{ selectedWeapon.damage }} +
+              {{ evaluation.successes }} =
+              {{ selectedWeapon.damage + evaluation.successes }}
+            </div>
+          </template>
           <div
             v-for="(group, index) in evaluation.groups"
             :key="index"
@@ -271,14 +281,8 @@
             WP
           </div>
           <div v-if="evaluation.canPush" class="q-mt-sm">
-            <div
-              v-if="evaluation.pushCount === 0 && evaluation.failures > 0"
-              class="text-caption text-grey-6"
-            >
-              {{ evaluation.failures }} Attributschaden · +{{
-                evaluation.failures
-              }}
-              WP · {{ evaluation.failures }} Attributwürfel weniger
+            <div v-if="newFailures > 0" class="text-caption text-grey-6">
+              {{ newFailures }} Attributschaden · +{{ newFailures }} WP
             </div>
             <q-btn
               outline
@@ -287,11 +291,8 @@
               @click="push"
             />
           </div>
-          <div
-            v-else-if="evaluation.successes === 0 && !free"
-            class="text-caption text-grey-6"
-          >
-            Kein weiterer Wurf ohne Strapazieren.
+          <div v-else class="text-caption text-grey-6">
+            Kein weiterer Wurf möglich.
           </div>
         </template>
 
@@ -470,6 +471,13 @@ interface LocalResult {
 
 const evaluation = computed(() => bridge.evaluation);
 
+/** Neue, noch nicht verrechnete 1en (Hausregel: 1en senken keine Würfel). */
+const newFailures = computed(() => {
+  const current = evaluation.value;
+  if (current?.kind !== "check") return 0;
+  return Math.max(0, current.failures - current.appliedFailures);
+});
+
 const attributeOptions = computed(() => catalog.ruleset?.attributes ?? []);
 const weaponOptions = computed(() => [
   { label: "Keine Waffe", value: "" },
@@ -499,10 +507,12 @@ const armorLabel = (entry: {
     ? `${entry.data.name} (+${entry.data.rating})`
     : `${entry.data.name} (${entry.data.rating})`;
 
-const armorTotalDice = computed(() =>
-  armorEntries.value
-    .filter(entry => armorIds.value.includes(entry.id))
-    .reduce((sum, entry) => sum + entry.data.rating, 0)
+const armorTotalDice = computed(
+  () =>
+    armorEntries.value
+      .filter(entry => armorIds.value.includes(entry.id))
+      .reduce((sum, entry) => sum + entry.data.rating, 0) +
+    (character.state?.naturalArmor ?? 0)
 );
 
 const rollTargets = [
@@ -668,7 +678,9 @@ const freeNotation = () =>
     attributeDice: attributeDice.value,
     attribute: attribute.value,
     skillDice: skillDice.value,
-    skill: skillName.value,
+    // Ohne App fehlt der Fertigkeitsname; dann als „Fertigkeit“ würfeln
+    // (sonst lässt rollNotation die Gruppe weg — wie die App es handhabt).
+    skill: skillName.value ?? (skillDice.value > 0 ? "Fertigkeit" : undefined),
     weaponDice: weaponDice.value,
     weapon: selectedWeapon.value?.name,
     artifacts: ARTIFACT_DICE.map(sides => ({
