@@ -678,7 +678,9 @@ const freeNotation = () =>
     attributeDice: attributeDice.value,
     attribute: attribute.value,
     skillDice: skillDice.value,
-    skill: skillName.value,
+    // Ohne App fehlt der Fertigkeitsname; dann als „Fertigkeit“ würfeln
+    // (sonst lässt rollNotation die Gruppe weg — wie die App es handhabt).
+    skill: skillName.value ?? (skillDice.value > 0 ? "Fertigkeit" : undefined),
     weaponDice: weaponDice.value,
     weapon: selectedWeapon.value?.name,
     artifacts: ARTIFACT_DICE.map(sides => ({
