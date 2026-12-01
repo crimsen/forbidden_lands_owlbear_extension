@@ -55,6 +55,9 @@ export const connectBridge = (
     ws.onmessage = event => {
       const message = JSON.parse(String(event.data)) as BridgeMessage;
       if (message.type === "ready") handlers.onStatus(true);
+      // Das Relay meldet, ob die App (Gegenseite) da/weg ist.
+      else if (message.type === "peer")
+        handlers.onStatus(message.connected === true);
       else handlers.onMessage(message);
     };
     ws.onerror = () => ws.close();
