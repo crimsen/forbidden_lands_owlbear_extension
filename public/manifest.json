@@ -4,7 +4,7 @@
   "manifest_version": 1,
   "action": {
     "title": "Verbotene Lande",
-    "icon": "/icon.svg",
+    "icon": "/icons/favicon-128x128.png",
     "popover": "/",
     "height": 1000,
     "width": 1200
