@@ -322,9 +322,24 @@ const rollById = computed(() => {
   return map;
 });
 
-const armorRoll = computed(() =>
-  character.rolls.find(roll => roll.group === "armor")
-);
+const armorRoll = computed<RollButton | undefined>(() => {
+  // Von der App geliefert, falls vorhanden …
+  const fromApp = character.rolls.find(roll => roll.group === "armor");
+  if (fromApp) return fromApp;
+  // … sonst lokal bauen, damit der Button auch ohne neuen App-Build erscheint.
+  const current = state.value;
+  if (!current) return undefined;
+  const equipped = current.characterGear.armor.filter(
+    entry => entry.equipped && entry.data.rating > 0
+  );
+  return {
+    id: "armor",
+    group: "armor",
+    label: "Rüstungswurf",
+    notation: "",
+    params: { kind: "armor", armorIds: equipped.map(entry => entry.id) }
+  };
+});
 
 /** Natürliche Rüstung (charakterweit, kein Körperteil); fehlt in alten Ständen. */
 const naturalArmor = computed(() => state.value?.naturalArmor ?? 0);
