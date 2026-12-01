@@ -72,6 +72,32 @@
       <div class="col text-subtitle2">Rüstung</div>
       <DiceRoll v-if="armorRoll" :roll="armorRoll" />
     </div>
+
+    <div class="row items-center no-wrap q-mb-sm">
+      <div class="col text-body2">
+        Natürliche Rüstung
+        <span class="text-caption text-grey-6">· kein Körperteil</span>
+      </div>
+      <q-btn
+        dense
+        flat
+        round
+        size="sm"
+        icon="mdi-minus"
+        :disable="naturalArmor <= 0"
+        @click="setNaturalArmor(naturalArmor - 1)"
+      />
+      <div class="text-body2 q-px-sm">{{ naturalArmor }}</div>
+      <q-btn
+        dense
+        flat
+        round
+        size="sm"
+        icon="mdi-plus"
+        @click="setNaturalArmor(naturalArmor + 1)"
+      />
+    </div>
+
     <div v-for="part in parts" :key="part" class="q-mb-sm">
       <div class="row items-center no-wrap">
         <div class="col text-caption text-grey-6">{{ partLabel(part) }}</div>
@@ -300,6 +326,9 @@ const armorRoll = computed(() =>
   character.rolls.find(roll => roll.group === "armor")
 );
 
+/** Natürliche Rüstung (charakterweit, kein Körperteil); fehlt in alten Ständen. */
+const naturalArmor = computed(() => state.value?.naturalArmor ?? 0);
+
 const equippedWeapons = computed(
   () => state.value?.characterGear.weapons.filter(entry => entry.equipped) ?? []
 );
@@ -392,6 +421,8 @@ const setEquipped = (id: string, equipped: boolean) =>
 const remove = (id: string) => character.sendAction("gear.remove", { id });
 const clearArmor = (part: ArmorPart) =>
   character.sendAction("gear.clearArmor", { part });
+const setNaturalArmor = (value: number) =>
+  character.sendAction("armor.setNatural", { value });
 const setCarrier = (id: string, carrier: string) =>
   character.sendAction("gear.setCarrier", { id, carrier });
 const useConsumable = (id: string) =>
