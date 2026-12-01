@@ -78,7 +78,7 @@
           class="col"
           dense
           outlined
-          placeholder="Bridge-Adresse (ws://localhost:47823)"
+          placeholder="Bridge-Adresse (wss://owlbear.flaschengeist.dev/bridge/relay)"
           @keyup.enter="saveUrl"
         />
         <q-btn
