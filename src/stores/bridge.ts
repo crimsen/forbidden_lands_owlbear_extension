@@ -20,7 +20,7 @@ import {
 } from "@/services/bridge";
 import { obrState } from "@/services/obr";
 import { useCatalogStore } from "@/stores/catalog";
-import { useCharacterStore } from "@/stores/character";
+import { useCharacterStore, type CharacterOption } from "@/stores/character";
 
 /** Kopplungscode liegt lokal in der Extension, nicht im Quellcode. */
 const PAIRING_KEY = "forbidden-lands-pairing";
@@ -82,6 +82,14 @@ export const useBridgeStore = defineStore("bridge", () => {
         break;
       case "character-clear":
         character.clear();
+        break;
+      case "characters":
+        character.setList(
+          Array.isArray(message.items)
+            ? (message.items as CharacterOption[])
+            : [],
+          typeof message.currentId === "string" ? message.currentId : ""
+        );
         break;
       case "roll":
         void handleRoll(message);

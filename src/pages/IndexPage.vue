@@ -4,7 +4,21 @@
       <div class="row items-center no-wrap">
         <div class="col">
           <div class="text-subtitle2">Verbotene Lande</div>
-          <div class="text-caption">
+          <q-select
+            v-if="character.list.length"
+            :model-value="character.currentId"
+            dense
+            dark
+            borderless
+            emit-value
+            map-options
+            :options="characterOptions"
+            style="max-width: 260px"
+            @update:model-value="
+              value => character.openCharacter(String(value))
+            "
+          />
+          <div v-else class="text-caption">
             {{ character.state?.name || "Kein Charakter geöffnet" }}
           </div>
         </div>
@@ -138,7 +152,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import DiceRoll from "@/components/DiceRoll.vue";
 import GearPanel from "@/components/GearPanel.vue";
 import MountsPanel from "@/components/MountsPanel.vue";
@@ -161,6 +175,13 @@ const ui = useUiStore();
 const tab = ref("values");
 const pairingInput = ref(bridge.pairingCode);
 const urlInput = ref(bridgeUrl());
+
+const characterOptions = computed(() =>
+  character.list.map(entry => ({
+    label: entry.name || entry.id,
+    value: entry.id
+  }))
+);
 
 const rollTargets = [
   { label: "Alle", value: "everyone" },
