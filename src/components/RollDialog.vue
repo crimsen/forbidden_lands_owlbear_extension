@@ -210,8 +210,11 @@
           map-options
           options-dense
         />
+        <div v-if="naturalArmor > 0" class="text-caption text-grey-6">
+          Natürliche Rüstung: {{ naturalArmor }}
+        </div>
         <div class="text-caption text-grey-6">
-          {{ armorTotalDice }} W6 (Summe der Rüstungswerte)
+          {{ armorTotalDice }} W6 (Rüstungsteile + natürliche Rüstung)
         </div>
       </q-card-section>
 
@@ -500,6 +503,9 @@ const talentOptions = computed(() =>
 );
 const armorEntries = computed(() => character.state?.characterGear.armor ?? []);
 
+/** Natürliche Rüstung (charakterweit, kein Körperteil); fehlt in alten Ständen. */
+const naturalArmor = computed(() => character.state?.naturalArmor ?? 0);
+
 const armorLabel = (entry: {
   data: { name: string; part: string; rating: number };
 }) =>
@@ -562,7 +568,9 @@ const canRoll = computed(() => {
     return bridge.connected && !evaluation.value;
   }
   if (kind.value === "armor") {
-    return bridge.connected && armorIds.value.length > 0;
+    return (
+      bridge.connected && (armorIds.value.length > 0 || naturalArmor.value > 0)
+    );
   }
   return bridge.connected;
 });
