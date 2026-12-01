@@ -1,0 +1,8 @@
+# Extension als statischer Container; Apache proxyt forbiddenowlbear.duckdns.org
+# auf den veröffentlichten Loopback-Port.
+services:
+  extension:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8098:80"
