@@ -44,7 +44,12 @@ export const connectBridge = (
 
   const open = () => {
     if (closed) return;
-    const ws = new WebSocket(bridgeUrl());
+    // Der WSS-Relay ordnet App und Extension über Rolle + Kopplungscode per
+    // Query zu; der lokale Loopback-Server ignoriert die Parameter.
+    const url = new URL(bridgeUrl());
+    url.searchParams.set("role", "client");
+    url.searchParams.set("token", token);
+    const ws = new WebSocket(url.toString());
     socket = ws;
     ws.onopen = () => ws.send(JSON.stringify({ v: 1, type: "hello", token }));
     ws.onmessage = event => {
